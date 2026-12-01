@@ -134,7 +134,7 @@ def init_db():
             require_follow=1,
             button_title="Get my checklist 🌙",
             reward_text=("Here is your free sleep checklist! 💛 Save the image below to your phone.\n\n"
-                         "Want the full 0–3 gentle sleep guide? Get 25% off with code MOMSHELP "
+                         "Want the full 0–3 years gentle sleep guide? Get 25% off with code MOMSHELP "
                          "via the link in my bio (@hush_hold) ✨"),
             reward_image_url="https://hushhold.uk/webhook/media/40-minute-nap-checklist.png",
             not_following_text=("The free checklist is just for my followers 💛 Follow @hush_hold, "
@@ -147,9 +147,9 @@ def init_db():
     con.execute("update rules set reward_image_url=? where reward_image_url=?",
                 ("https://hushhold.uk/webhook/media/40-minute-nap-checklist.png",
                  "https://hushhold.uk/static/40-minute-nap-checklist.png"))
-    con.execute("update rules set reward_text=? where lower(keywords) like '%checklist%' and reward_text like '%40-minute-nap-checklist.pdf%'",
+    con.execute("update rules set reward_text=? where lower(keywords) like '%checklist%' and (reward_text like '%40-minute-nap-checklist.pdf%' or reward_text like '%full 0–3 gentle%')",
                 ("Here is your free sleep checklist! 💛 Save the image below to your phone.\n\n"
-                 "Want the full 0–3 gentle sleep guide? Get 25% off with code MOMSHELP "
+                 "Want the full 0–3 years gentle sleep guide? Get 25% off with code MOMSHELP "
                  "via the link in my bio (@hush_hold) ✨",))
     # one-time switch (2026-11-13): reward link now points to our own website
     if not con.execute("select 1 from kv where k='migr_site_link'").fetchone():
