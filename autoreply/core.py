@@ -134,7 +134,7 @@ def init_db():
             require_follow=1,
             button_title="Get my checklist 🌙",
             reward_text="Here is your free sleep checklist! 💛 Save it to your phone so it's always handy.",
-            reward_image_url="https://hushhold.uk/static/40-minute-nap-checklist.png",
+            reward_image_url="https://hushhold.uk/webhook/media/40-minute-nap-checklist.png",
             not_following_text=("The free checklist is just for my followers 💛 Follow @hush_hold, "
                                 "then tap the button below and I'll send it right away."),
             recheck_title="I followed ✅",
@@ -142,6 +142,9 @@ def init_db():
         cols = ",".join(chk_rule)
         con.execute(f"insert into rules({cols}) values({','.join('?' * len(chk_rule))})",
                     list(chk_rule.values()))
+    con.execute("update rules set reward_image_url=? where reward_image_url=?",
+                ("https://hushhold.uk/webhook/media/40-minute-nap-checklist.png",
+                 "https://hushhold.uk/static/40-minute-nap-checklist.png"))
     # one-time switch (2026-11-13): reward link now points to our own website
     if not con.execute("select 1 from kv where k='migr_site_link'").fetchone():
         con.execute("update rules set reward_text=replace(reward_text, ?, ?)", (OLD_PAY_URL, SITE_URL))

@@ -11,7 +11,7 @@ import secrets
 import time
 from functools import wraps
 
-from flask import (Flask, abort, flash, redirect, render_template, request, session, url_for)
+from flask import (Flask, abort, flash, redirect, render_template, request, send_from_directory, session, url_for)
 
 import core
 
@@ -96,6 +96,11 @@ def login_required(f):
 
 
 _fails = {}
+
+
+@app.route("/webhook/media/<path:filename>")
+def webhook_media(filename):
+    return send_from_directory(core.os.path.join(core.os.path.dirname(__file__), "static"), filename)
 
 
 @app.route("/admin/login", methods=["GET", "POST"])
