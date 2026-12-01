@@ -133,9 +133,9 @@ def init_db():
             dm_text="Hi! So glad you're here 💛 Tap the button below and I'll send your free sleep checklist right away 👇",
             require_follow=1,
             button_title="Get my checklist 🌙",
-            reward_text=("Here is your free sleep checklist! 💛 Save the image below, "
-                         "or open the full-quality PDF:\n"
-                         "👉 https://hushhold.uk/webhook/media/40-minute-nap-checklist.pdf"),
+            reward_text=("Here is your free sleep checklist! 💛 Save the image below to your phone.\n\n"
+                         "Want the full 0–3 gentle sleep guide? Get 25% off with code MOMSHELP "
+                         "via the link in my bio (@hush_hold) ✨"),
             reward_image_url="https://hushhold.uk/webhook/media/40-minute-nap-checklist.png",
             not_following_text=("The free checklist is just for my followers 💛 Follow @hush_hold, "
                                 "then tap the button below and I'll send it right away."),
@@ -147,10 +147,10 @@ def init_db():
     con.execute("update rules set reward_image_url=? where reward_image_url=?",
                 ("https://hushhold.uk/webhook/media/40-minute-nap-checklist.png",
                  "https://hushhold.uk/static/40-minute-nap-checklist.png"))
-    con.execute("update rules set reward_text=? where lower(keywords) like '%checklist%' and reward_text=?",
-                ("Here is your free sleep checklist! 💛 Save the image below, or open the full-quality PDF:\n"
-                 "👉 https://hushhold.uk/webhook/media/40-minute-nap-checklist.pdf",
-                 "Here is your free sleep checklist! 💛 Save it to your phone so it's always handy."))
+    con.execute("update rules set reward_text=? where lower(keywords) like '%checklist%' and reward_text like '%40-minute-nap-checklist.pdf%'",
+                ("Here is your free sleep checklist! 💛 Save the image below to your phone.\n\n"
+                 "Want the full 0–3 gentle sleep guide? Get 25% off with code MOMSHELP "
+                 "via the link in my bio (@hush_hold) ✨",))
     # one-time switch (2026-11-13): reward link now points to our own website
     if not con.execute("select 1 from kv where k='migr_site_link'").fetchone():
         con.execute("update rules set reward_text=replace(reward_text, ?, ?)", (OLD_PAY_URL, SITE_URL))
