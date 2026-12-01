@@ -66,7 +66,8 @@ create table if not exists rules(
   media_ids text default '',
   public_replies text, dm_text text,
   require_follow integer default 1, button_title text,
-  reward_text text, not_following_text text, recheck_title text);
+  reward_text text, reward_image_url text default '',
+  not_following_text text, recheck_title text);
 create table if not exists events(
   id integer primary key autoincrement, at real, kind text, rule_id integer,
   user_id text, username text, media_id text, comment_id text, text text,
@@ -98,6 +99,7 @@ DEFAULT_RULE = dict(
                  "It's a limited-time personal discount, so don't wait too long.\n"
                  "👉 " + SITE_URL + "\n"
                  "Questions? Just reply here 💛"),
+    reward_image_url="",
     not_following_text=("The discount is just for my followers 💛 Follow @hush_hold, "
                         "then tap the button below and I'll send your code right away."),
     recheck_title="I followed ✅",
@@ -113,10 +115,33 @@ def db():
 def init_db():
     con = db()
     con.executescript(SCHEMA)
+    cols_in_db = {r[1] for r in con.execute("pragma table_info(rules)").fetchall()}
+    if "reward_image_url" not in cols_in_db:
+        con.execute("alter table rules add column reward_image_url text default ''")
     if not con.execute("select 1 from rules limit 1").fetchone():
         cols = ",".join(DEFAULT_RULE)
         con.execute(f"insert into rules({cols}) values({','.join('?' * len(DEFAULT_RULE))})",
                     list(DEFAULT_RULE.values()))
+    if not con.execute("select 1 from rules where lower(keywords) like '%checklist%'").fetchone():
+        chk_rule = dict(
+            name="CHECKLIST → PNG checklist",
+            enabled=1,
+            keywords="checklist",
+            match_mode="word",
+            media_ids="",
+            public_replies=DEFAULT_RULE["public_replies"],
+            dm_text="Hi! So glad you're here 💛 Tap the button below and I'll send your free sleep checklist right away 👇",
+            require_follow=1,
+            button_title="Get my checklist 🌙",
+            reward_text="Here is your free sleep checklist! 💛 Save it to your phone so it's always handy.",
+            reward_image_url="https://hushhold.uk/static/40-minute-nap-checklist.png",
+            not_following_text=("The free checklist is just for my followers 💛 Follow @hush_hold, "
+                                "then tap the button below and I'll send it right away."),
+            recheck_title="I followed ✅",
+        )
+        cols = ",".join(chk_rule)
+        con.execute(f"insert into rules({cols}) values({','.join('?' * len(chk_rule))})",
+                    list(chk_rule.values()))
     # one-time switch (2026-11-13): reward link now points to our own website
     if not con.execute("select 1 from kv where k='migr_site_link'").fetchone():
         con.execute("update rules set reward_text=replace(reward_text, ?, ?)", (OLD_PAY_URL, SITE_URL))
@@ -659,7 +684,11 @@ def deliver_reward(rule, igsid, username, source):
             return
     try:
         if following:
-            send_dm({"id": igsid}, {"text": rule["reward_text"]})
+            if (rule["reward_text"] or "").strip():
+                send_dm({"id": igsid}, {"text": rule["reward_text"]})
+            img = (rule["reward_image_url"] or "").strip() if "reward_image_url" in rule.keys() else ""
+            if img:
+                send_dm({"id": igsid}, {"attachment": {"type": "image", "payload": {"url": img, "is_reusable": True}}})
             add_event("reward", "ok", detail=source, **ev)
         else:
             con = db()

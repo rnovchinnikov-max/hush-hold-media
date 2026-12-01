@@ -9,7 +9,8 @@
 <label class="check"><input type="checkbox" name="require_follow" {% if rule.require_follow %}checked{% endif %}> Выдавать награду только подписчикам (сначала сообщение с кнопкой, потом проверка подписки)</label>
 <label>Первое сообщение в директ</label><textarea name="dm_text">{{ rule.dm_text }}</textarea>
 <label>Текст кнопки (до 20 символов)</label><input type="text" name="button_title" value="{{ rule.button_title }}" maxlength="20">
-<label>Награда: промокод / ссылка</label><textarea name="reward_text">{{ rule.reward_text }}</textarea>
+<label>Награда: текст в DM</label><textarea name="reward_text">{{ rule.reward_text }}</textarea>
+<label>Картинка в DM (URL на PNG/JPG, опционально)</label><input type="text" name="reward_image_url" value="{{ rule.reward_image_url or '' }}" placeholder="https://hushhold.uk/static/40-minute-nap-checklist.png">
 <label>Если не подписан</label><textarea name="not_following_text">{{ rule.not_following_text }}</textarea>
 <label>Кнопка повторной проверки (до 20 символов)</label><input type="text" name="recheck_title" value="{{ rule.recheck_title }}" maxlength="20">
 <label>Только для постов (ID через запятую; пусто = все посты и рилсы)</label><input type="text" name="media_ids" id="media_ids" value="{{ rule.media_ids }}">
