@@ -732,9 +732,20 @@ def handle_message(m, own_id):
     if payload.startswith("RULE:"):
         rule = get_rule(int(payload.split(":", 1)[1] or 0))
     elif text:
-        # a button tap read back through the API arrives as plain text equal to the button title
-        rule = next((r for r in get_rules(True)
-                     if norm(text) in (norm(r["button_title"]), norm(r["recheck_title"]))), None)
+        # a button tap read back through the API arrives as plain text equal to the button title;
+        # if multiple rules share the same button/recheck title, pick the last rule sent to this user
+        matched = [r for r in get_rules(True)
+                   if norm(text) in (norm(r["button_title"]), norm(r["recheck_title"]))]
+        if len(matched) > 1:
+            con = db()
+            last_ev = con.execute(
+                "select rule_id from events where user_id=? and rule_id is not null"
+                " and kind in ('dm','reward') order by at desc limit 1", (sender,)
+            ).fetchone()
+            con.close()
+            rule = next((r for r in matched if last_ev and r["id"] == last_ev[0]), matched[0])
+        elif matched:
+            rule = matched[0]
         if rule:
             payload = f"RULE:{rule['id']}"
         else:
